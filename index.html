@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Garden - Night</title>
+    <style>
+        :root {
+            /* Updated for Night Theme */
+            --bg: #0d1b2a; 
+            --soil: #1b263b;
+            --stem: #415a77;
+            --flower: #778da9;
+            --sun: #e0e1dd; /* This now looks like a moon */
+            --text: #e0e1dd;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            /* Added a subtle star gradient */
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px);
+            background-size: 550px 550px, 350px 350px;
+            background-position: 0 0, 40px 60px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation; 
+        }
+
+        /* Sun/Moon Styling */
+        .sun {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            background-color: var(--sun);
+            border-radius: 50%;
+            box-shadow: 0 0 50px rgba(224, 225, 221, 0.3);
+            animation: pulse 4s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* Shooting Star Styling */
+        .shooting-star {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, white, transparent);
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 0;
+            pointer-events: none;
+            animation: shoot 3s ease-out forwards;
+        }
+
+        @keyframes shoot {
+            0% { transform: translateX(0) translateY(0) rotate(var(--angle)); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translateX(800px) translateY(400px) rotate(var(--angle)); opacity: 0; }
+        }
+
+        #ui {
+            position: absolute;
+            top: 20px;
+            text-align: center;
+            color: var(--text);
+            z-index: 5;
+            padding: 0 20px;
+            pointer-events: none;
+        }
+
+        #ui h1 { margin: 10px 0; font-size: 1.8rem; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        #ui p { font-size: 1rem; opacity: 0.8; }
+
+        /* Music Toggle Button */
+        #music-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--text);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 0.8rem;
+            backdrop-filter: blur(5px);
+        }
+
+        #garden {
+            width: 100%;
+            height: 80vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .ground {
+            width: 100%;
+            height: 20vh;
+            background-color: var(--soil);
+            z-index: 10;
+        }
+
+        /* Flower Styling */
+        .flower-container {
+            position: absolute;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Added 'wave' animation and transform-origin for swaying effect */
+            transform-origin: bottom center;
+            animation: grow 1.5s ease-out forwards, wave 3s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        /* Waving Keyframes */
+        @keyframes wave {
+            from { transform: rotate(-3deg); }
+            to { transform: rotate(3deg); }
+        }
+
+        .stem {
+            width: 4px;
+            background-color: var(--stem);
+            border-radius: 2px;
+        }
+
+        .head {
+            width: 20px;
+            height: 20px;
+            background-color: var(--flower);
+            border-radius: 50%;
+            margin-bottom: -5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+
+        .petal {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: inherit;
+            border-radius: 50% 0%;
+            transform-origin: center;
+            opacity: 0.8;
+        }
+
+        @keyframes grow {
+            from { transform: translateY(100px) scale(0); }
+            /* To allow the wave animation to control the rotation, we remove 'to' here */
+        }
+
+        /* Falling Petal Styling */
+        .falling-petal {
+            position: absolute;
+            top: -20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50% 0%;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 2;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            .sun {
+                width: 45px;
+                height: 45px;
+                top: 20px;
+                right: 20px;
+            }
+            #ui h1 { font-size: 1.4rem; }
+            #ui p { font-size: 0.9rem; }
+            .stem { width: 3px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="music-toggle">Music: On</button>
+    <!-- Background Music powered by Lyria 3 -->
+    <audio id="bg-music" loop>
+        <source src="Download (2).mp4" type="audio/mpeg">
+    </audio>
+
+    <div class="sun"></div>
+
+    <div id="ui">
+        <h1>Midnight Garden</h1>
+        <p>Tap or click to plant a glowing flower</p>
+    </div>
+
+    <div id="garden"></div>
+    <div class="ground"></div>
+
+    <script>
+        const garden = document.getElementById('garden');
+        const colors = ['#9b5de5', '#f15bb5', '#fee440', '#00bbf9', '#00f5d4'];
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+
+        // Handle Music Toggle
+        musicBtn.addEventListener('click', () => {
+            if (music.paused) {
+                music.play();
+                musicBtn.innerText = "Music: On";
+            } else {
+                music.pause();
+                musicBtn.innerText = "Music: Off";
+            }
+        });
+
+        // Shooting Star Logic
+        function spawnShootingStar() {
+            const star = document.createElement('div');
+            star.className = 'shooting-star';
+            star.style.top = Math.random() * 40 + 'vh';
+            star.style.left = Math.random() * 50 + 'vw';
+            star.style.setProperty('--angle', '25deg');
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 3000);
+        }
+        setInterval(spawnShootingStar, 5000);
+
+        function spawnFallingPetal() {
+            const p = document.createElement('div');
+            p.className = 'falling-petal';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            const size = Math.random() * 8 + 8;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.animationDuration = Math.random() * 3 + 4 + 's';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 7000);
+        }
+
+        setInterval(spawnFallingPetal, 600);
+
+        const plantAction = (e) => {
+            // Play music on first interaction if blocked by browser
+            if (music.paused && musicBtn.innerText === "Music: On") {
+                music.play();
+            }
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const maxHeight = window.innerHeight * 0.25; 
+            const stemHeight = Math.floor(Math.random() * maxHeight) + 40;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            createFlower(clientX, stemHeight, color);
+        };
+
+        garden.addEventListener('mousedown', plantAction);
+        garden.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            plantAction(e);
+        });
+
+        function createFlower(x, height, color) {
+            const container = document.createElement('div');
+            container.className = 'flower-container';
+            const percentX = (x / window.innerWidth) * 100;
+            container.style.left = `${percentX}%`;
+            
+            // Randomize the start time of the wave so they aren't synchronized
+            container.style.animationDelay = `0s, -${Math.random() * 3}s`;
+
+            const head = document.createElement('div');
+            head.className = 'head';
+            head.style.backgroundColor = color;
+            head.style.boxShadow = `0 0 20px ${color}66`;
+
+            for (let i = 0; i < 4; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.transform = `rotate(${i * 90}deg) translate(8px)`;
+                head.appendChild(petal);
+            }
+
+            const stem = document.createElement('div');
+            stem.className = 'stem';
+            stem.style.height = `${height}px`;
+
+            container.appendChild(head);
+            container.appendChild(stem);
+            garden.appendChild(container);
+        }
+    </script>
+</body>
+</html>
